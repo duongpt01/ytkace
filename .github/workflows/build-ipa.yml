@@ -22,7 +22,7 @@ jobs:
     uses: ./.github/workflows/build-deb.yml
 
   plan:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     outputs:
       targets: ${{ steps.targets.outputs.targets }}
     steps:
