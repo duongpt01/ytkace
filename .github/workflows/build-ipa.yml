@@ -6,7 +6,7 @@ on:
       ipa_url:
         description: YouTube IPA URL (iOS 16 base, 21.33.6)
         required: true
-        default: "https://www.dropbox.com/scl/fi/1m7rq3lpkg3mfsone2299/com.google.ios.youtube-21.33.6-eeveedecrypter.ipa?rlkey=b2nsvre89881puprynwkfau8q&st=4fkh7ry8&dl=1"
+        default: "https://files.catbox.moe/8ob4e8.ipa"
         type: string
       ipa_url_ios17:
         description: Second YouTube IPA URL (iOS 17+ base, 21.50.4). Leave empty to build one IPA.
@@ -22,7 +22,7 @@ jobs:
     uses: ./.github/workflows/build-deb.yml
 
   plan:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     outputs:
       targets: ${{ steps.targets.outputs.targets }}
     steps:
@@ -36,7 +36,7 @@ jobs:
           import json
           import os
 
-          targets = [{"label": "ios16", "url": os.environ["IPA_URL"]}]
+          targets = [{"label": "ios15", "url": os.environ["IPA_URL"]}]
           second = os.environ.get("IPA_URL_IOS17", "").strip()
           if second:
               targets.append({"label": "ios17", "url": second})
@@ -45,7 +45,7 @@ jobs:
 
   package:
     needs: [build, plan]
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
