@@ -6,7 +6,7 @@ on:
       ipa_url:
         description: YouTube IPA URL (iOS 16 base, 21.33.6)
         required: true
-        default: "https://www.dropbox.com/scl/fi/1m7rq3lpkg3mfsone2299/com.google.ios.youtube-21.33.6-eeveedecrypter.ipa?rlkey=b2nsvre89881puprynwkfau8q&st=4fkh7ry8&dl=1"
+        default: "https://files.catbox.moe/8ob4e8.ipa"
         type: string
       ipa_url_ios17:
         description: Second YouTube IPA URL (iOS 17+ base, 21.51.1). Leave empty to build one IPA.
@@ -45,7 +45,7 @@ jobs:
 
   package:
     needs: [build, plan]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
