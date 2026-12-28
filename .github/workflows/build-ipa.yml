@@ -66,15 +66,31 @@ jobs:
       - name: YouTube
         env:
           IPA_URL: ${{ matrix.target.url }}
+          TARGET_LABEL: ${{ matrix.target.label }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$IPA_URL" == "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/"* ]]; then
-            curl --fail --location \
-              --header "Accept: application/octet-stream" \
-              --header "Authorization: Bearer $GH_TOKEN" \
-              "$IPA_URL" --output YouTube.ipa
-          else
-            curl --fail --location "$IPA_URL" --output YouTube.ipa
+          download_ipa() {
+            local url="$1"
+            if [[ "$url" == "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/"* ]]; then
+              curl --fail --location \
+                --header "Accept: application/octet-stream" \
+                --header "Authorization: Bearer $GH_TOKEN" \
+                "$url" --output YouTube.ipa
+            else
+              curl --fail --location "$url" --output YouTube.ipa
+            fi
+          }
+
+          if ! download_ipa "$IPA_URL"; then
+            rm -f YouTube.ipa
+            echo "::warning::Primary IPA URL failed (HTTP/download error): $IPA_URL"
+            if [[ "$TARGET_LABEL" == "ios16" ]]; then
+              FALLBACK_URL="https://www.dropbox.com/scl/fi/1m7rq3lpkg3mfsone2299/com.google.ios.youtube-21.33.6-eeveedecrypter.ipa?rlkey=b2nsvre89881puprynwkfau8q&st=4fkh7ry8&dl=1"
+            else
+              FALLBACK_URL="https://www.dropbox.com/scl/fi/8l336k7kd33agdblg9nzf/com.google.ios.youtube-21.51.1-eeveedecrypter.ipa?rlkey=283x31j2ti6uf3c9th9l3u018&st=a6omdb67&dl=1"
+            fi
+            echo "Trying fallback IPA URL for $TARGET_LABEL"
+            download_ipa "$FALLBACK_URL"
           fi
           file_type=$(file --mime-type -b YouTube.ipa)
           if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
